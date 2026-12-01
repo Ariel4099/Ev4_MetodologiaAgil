@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INACAP - Sistema de Gestión de Clínicas</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-badge">INACAP</div>
+      <div class="brand-title">Clínicas Académicas</div>
+      <div class="brand-sub">Portal de Apoyo Estudiantil</div>
+    </div>
+
+    <div class="role-box">
+      <label for="roleSelect">Cambiar perfil / rol</label>
+      <select id="roleSelect" class="select">
+        <option value="estudiante">Estudiante</option>
+        <option value="docente">Docente</option>
+      </select>
+    </div>
+
+    <!-- MENÚ PARA ESTUDIANTE (3 PESTAÑAS) -->
+    <ul id="studentNav" class="nav-list">
+      <li class="nav-item">
+        <button class="active" data-view="disponibles">🩺 Clínicas disponibles</button>
+      </li>
+      <li class="nav-item">
+        <button data-view="mis-reservas">✅ Mis inscripciones</button>
+      </li>
+      <li class="nav-item">
+        <button data-view="notificaciones-estudiante">🔔 Notificaciones</button>
+      </li>
+    </ul>
+
+    <!-- MENÚ PARA DOCENTE (3 PESTAÑAS) -->
+    <ul id="teacherNav" class="nav-list hidden">
+      <li class="nav-item">
+        <button class="active" data-view="horarios-docente">🗓️ Gestionar clínicas</button>
+      </li>
+      <li class="nav-item">
+        <button data-view="agenda-docente">👥 Estudiantes inscritos</button>
+      </li>
+      <li class="nav-item">
+        <button data-view="historial-docente">📋 Historial de clínicas</button>
+      </li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div id="sessionInfo" class="session-info">Perfil activo: <strong>Estudiante</strong></div>
+      <div class="user-pill">
+        <span id="roleTag" class="role-tag role-student">ESTUDIANTE</span>
+        <span class="avatar" id="avatarText">ES</span>
+        <span id="activeUserLabel">Ariel Carrasco</span>
+      </div>
+    </header>
+
+    <main class="content">
+      <div id="toast" class="toast hidden"></div>
+
+      <!-- ESTUDIANTE 1: CLÍNICAS DISPONIBLES -->
+      <section id="view-disponibles" class="view-section active">
+        <div class="page-header">
+          <h1>Clínicas disponibles</h1>
+          <p>Consulta horarios reales por asignatura o docente e inscríbete (máximo 4 estudiantes por clínica)</p>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Clínicas con cupo</div>
+            <div id="kpiAvailable" class="kpi-value">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Mis inscripciones activas</div>
+            <div id="kpiReserved" class="kpi-value">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Cupos libres totales</div>
+            <div id="kpiFreeSeats" class="kpi-value">0</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Horarios habilitados</h2>
+            <div class="toolbar">
+              <input id="filterInput" class="input" type="text" placeholder="Buscar asignatura, docente o sala..." />
+              <select id="modeFilter" class="select">
+                <option value="ALL">Todas las modalidades</option>
+                <option value="Presencial">Presencial</option>
+                <option value="Online">Online</option>
+              </select>
+              <select id="dayFilter" class="select">
+                <option value="ALL">Todos los días</option>
+                <option value="Lunes">Lunes</option>
+                <option value="Martes">Martes</option>
+                <option value="Miércoles">Miércoles</option>
+                <option value="Jueves">Jueves</option>
+                <option value="Viernes">Viernes</option>
+                <option value="Sábado">Sábado</option>
+                <option value="Domingo">Domingo</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Asignatura / Clínica</th>
+                  <th>Docente</th>
+                  <th>Día y Fecha</th>
+                  <th>Hora</th>
+                  <th>Modalidad y Espacio</th>
+                  <th>Cupos (Máx. 4)</th>
+                  <th>Estado</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="slotsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ESTUDIANTE 2: MIS INSCRIPCIONES -->
+      <section id="view-mis-reservas" class="view-section">
+        <div class="page-header">
+          <h1>Mis inscripciones</h1>
+          <p>Revisa tu confirmación o cambia / cancela tu participación en una clínica</p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Clínicas inscritas</h2>
+          </div>
+          <div id="reservationsContainer" class="cards-list"></div>
+        </div>
+      </section>
+
+      <!-- ESTUDIANTE 3: NOTIFICACIONES -->
+      <section id="view-notificaciones-estudiante" class="view-section">
+        <div class="page-header">
+          <h1>Notificaciones y confirmaciones</h1>
+          <p>Registro automático de comprobantes enviados a tu correo institucional</p>
+        </div>
+
+        <div class="panel">
+          <div id="notificationsList" class="cards-list"></div>
+        </div>
+      </section>
+
+      <!-- DOCENTE 1: GESTIONAR CLÍNICAS -->
+      <section id="view-horarios-docente" class="view-section">
+        <div class="page-header">
+          <h1>Gestionar clínicas</h1>
+          <p>Agrega, modifica o elimina clínicas (hasta 4 estudiantes por bloque, sin cruce de salas presenciales)</p>
+        </div>
+
+        <div class="panel mb-20">
+          <h2 id="slotFormTitle" class="mb-12">Agregar nueva clínica</h2>
+          <form id="slotForm">
+            <input type="hidden" id="editingSlotId" />
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="slotSubject">Asignatura / Clínica</label>
+                <input id="slotSubject" class="input" type="text" placeholder="Ej. Clínica de Base de Datos" required />
+              </div>
+              <div class="form-group">
+                <label for="slotTeacher">Docente</label>
+                <input id="slotTeacher" class="input" type="text" value="Prof. Carla Rojas" required />
+              </div>
+              <div class="form-group">
+                <label for="slotDate">Fecha</label>
+                <input id="slotDate" class="input" type="date" value="2026-12-02" required />
+              </div>
+              <div class="form-group">
+                <label for="slotStartTime">Hora de inicio</label>
+                <input id="slotStartTime" class="input" type="time" value="16:00" required />
+              </div>
+              <div class="form-group">
+                <label for="slotEndTime">Hora de término</label>
+                <input id="slotEndTime" class="input" type="time" value="16:45" required />
+              </div>
+              <div class="form-group">
+                <label for="slotMode">Modalidad</label>
+                <select id="slotMode" class="select">
+                  <option value="Presencial">Presencial</option>
+                  <option value="Online">Online</option>
+                </select>
+              </div>
+              <div id="roomFieldGroup" class="form-group">
+                <label for="slotRoom">Sala o Laboratorio (Presencial)</label>
+                <select id="slotRoom" class="select">
+                  <option value="Sala B-204">Sala B-204</option>
+                  <option value="Sala A-102">Sala A-102</option>
+                  <option value="Laboratorio de Informática 1">Laboratorio de Informática 1</option>
+                  <option value="Laboratorio de Informática 2">Laboratorio de Informática 2</option>
+                  <option value="Laboratorio de Redes">Laboratorio de Redes</option>
+                </select>
+              </div>
+              <div id="platformFieldGroup" class="form-group hidden">
+                <label for="slotPlatform">Plataforma / Enlace (Online)</label>
+                <select id="slotPlatform" class="select">
+                  <option value="Microsoft Teams">Microsoft Teams</option>
+                  <option value="Zoom Académico">Zoom Académico</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Guardar clínica</button>
+              <button type="button" id="cancelEditBtn" class="btn btn-secondary hidden">Cancelar edición</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2 class="mb-12">Clínicas activas</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Asignatura / Clínica</th>
+                  <th>Docente</th>
+                  <th>Día / Fecha</th>
+                  <th>Hora</th>
+                  <th>Modalidad y Espacio</th>
+                  <th>Inscritos</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="teacherSlotsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- DOCENTE 2: ESTUDIANTES INSCRITOS -->
+      <section id="view-agenda-docente" class="view-section">
+        <div class="page-header">
+          <h1>Estudiantes inscritos</h1>
+          <p>Revisa los participantes de cada clínica (máx. 4) y marca su asistencia</p>
+        </div>
+        <div class="panel">
+          <div id="teacherBookingsContainer" class="cards-list"></div>
+        </div>
+      </section>
+
+      <!-- DOCENTE 3: HISTORIAL DE CLÍNICAS -->
+      <section id="view-historial-docente" class="view-section">
+        <div class="page-header">
+          <h1>Historial de clínicas</h1>
+          <p>Bitácora de creación, modificaciones, cancelaciones y sesiones cerradas</p>
+        </div>
+        <div class="panel">
+          <div id="teacherHistoryContainer" class="cards-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL EXCLUSIVO PARA ESTUDIANTE: INSCRIBIRSE / CAMBIAR CLÍNICA -->
+  <div id="bookingModal" class="modal hidden">
+    <div class="modal-card">
+      <h2 id="modalTitle">Confirmar inscripción a clínica</h2>
+      <p id="modalSubtitle" class="muted mb-12"></p>
+      <form id="bookingForm">
+        <input type="hidden" id="targetSlotId" />
+        <input type="hidden" id="reschedulingBookingId" />
+        <div class="form-group mb-12">
+          <label for="studentName">Nombre del estudiante</label>
+          <input id="studentName" class="input full" type="text" value="Ariel Carrasco" required />
+        </div>
+        <div class="form-group mb-12">
+          <label for="studentEmail">Correo institucional</label>
+          <input id="studentEmail" class="input full" type="email" value="ariel.carrasco@inacapmail.cl" required />
+        </div>
+        <div class="form-group mb-16">
+          <label for="topicNote">Consulta o tema a revisar</label>
+          <input id="topicNote" class="input full" type="text" placeholder="Ej. Dudas con MER, SQL o ejercicios" required />
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Confirmar y notificar</button>
+          <button type="button" id="closeModalBtn" class="btn btn-secondary">Cerrar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
